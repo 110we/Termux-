@@ -52,7 +52,16 @@ echo -e "${GREEN}✅ .bashrc 模板已部署${RESET}"
 
 # ---------- 2. 安装智能工具箱 ----------
 echo -e "${CYAN}====== 第 2 步：安装智能工具箱 ======${RESET}"
-bash "$TOOL_INSTALLER"
+
+# 检测 tool.sh 是否带 CRLF（从 Windows 下载/编辑常见），自动转换后执行
+if grep -q $'\r' "$TOOL_INSTALLER" 2>/dev/null; then
+    echo -e "${YELLOW}检测到 tool.sh 含 CRLF 换行符，自动转换为 LF 后执行...${RESET}"
+    sed 's/\r$//' "$TOOL_INSTALLER" > /tmp/tool.installer.$$
+    bash /tmp/tool.installer.$$
+    rm -f /tmp/tool.installer.$$
+else
+    bash "$TOOL_INSTALLER"
+fi
 
 # ---------- 3. 完成提示 ----------
 echo -e "${GREEN}============================================${RESET}"

@@ -17,7 +17,9 @@ FEEDBACK_EMAIL="3925692002@qq.com"
 mkdir -p "$SELF_DIR"
 
 # ---------- 写入工具箱本体 ----------
-cat > "$SELF_DIR/tool.sh" <<'EOF'
+# 注意：外层 heredoc 结束符必须与 inner 的 EOF 不同，
+# 否则内容中第一个 EOF 会提前终止外层 heredoc
+cat > "$SELF_DIR/tool.sh" <<'TOOL_BODY_EOF'
 #!/bin/bash
 # ==============================================
 # Termux 智能工具箱 v3.4
@@ -324,7 +326,7 @@ init_tool() {
 if [[ $- == *i* ]]; then
     init_tool
 fi
-EOF
+TOOL_BODY_EOF
 
 chmod 700 "$SELF_DIR/tool.sh"
 

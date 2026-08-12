@@ -1,0 +1,5 @@
+# 统一文件换行符策略：脚本与文档强制 LF 入库
+* text=auto
+*.sh text eol=lf
+*.md text eol=lf
+.bashrc text eol=lf
