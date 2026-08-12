@@ -36,7 +36,7 @@
 ## 📁 文件结构
 
 ```
-Termux-
+termux-
 ├── install.sh   # 一键安装器（推荐）
 ├── .bashrc      # 纯配置模板（环境/别名/提示符/启动画面）
 ├── tool.sh      # 智能工具箱安装脚本（部署到 ~/.termux_tool/tool.sh）
@@ -49,8 +49,8 @@ Termux-
 ### 方法一：一键安装（推荐）
 
 ```bash
-git clone https://github.com/110we/Termux-.git
-cd Termux-
+git clone https://github.com/110we/termux-.git
+cd termux-
 bash install.sh
 ```
 
@@ -64,8 +64,8 @@ bash install.sh
 ### 方法二：手动安装
 
 ```bash
-git clone https://github.com/110we/Termux-.git
-cd Termux-
+git clone https://github.com/110we/termux-.git
+cd termux-
 
 # 1. 备份原配置
 cp ~/.bashrc ~/.bashrc.backup
