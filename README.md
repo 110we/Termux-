@@ -1,32 +1,29 @@
 # Termux Admin Shell Configuration
 
-> 一个为Termux环境定制的增强型bash配置文件，提供美观的启动界面、命令参考字典、智能错误检测等功能。
+> 一个为 Termux 环境定制的增强型 Bash 配置 + 智能工具箱，提供启动画面、命令参考字典、智能错误翻译等功能。
 
 ## 🌟 项目特色
 
-### 🎨 美观启动界面
-- ASCII艺术风格的启动动画
-- 系统状态实时显示
-- 多语言支持（中英文）
-- 初始化进度模拟
+### 🎨 启动画面
+- ASCII 艺术风格的终端横幅
+- 真实检测工具箱加载状态（不再是假进度）
+- 可通过 `toggle_boot` 一键开关
 
-### 📚 内置命令字典
-- 完整的Termux命令参考
-- 中文详细说明和用法示例
-- 按功能分类的命令清单
-- 快速查询功能
+### 📚 内置命令手册
+- `tc` — 完整 Termux 指令分类手册（文件/包管理/系统/网络/搜索等）
+- `err` — 常见报错中文排查手册（21 类错误）
 
-### 🔍 智能错误检测
-- 自动识别常见错误模式
-- 提供针对性的解决方案
-- 错误分类和优先级处理
-- 实时错误提示
+### 🔍 智能错误翻译
+- `run 命令` — 实时输出 + 捕获退出码 + 自动翻译常见错误
+- `explain "错误信息"` — 手动查询任意报错
+- 21 条错误 + 2 条警告词典，按长度降序匹配避免误判
+- 未收录错误自动提示反馈邮箱
 
 ### 🛠️ 增强工具集
-- 常用命令快捷别名
-- 环境变量优化配置
-- 进程监控工具
-- 系统状态显示
+- 常用别名（`ll`/`la`/`cls`）
+- 管理员提示符（可开关）
+- `verify`/`check` 命令存在性验证
+- 启动画面、自动翻译均可配置开关
 
 ## 📦 项目信息
 
@@ -34,324 +31,210 @@
 - **开发语言**: Bash
 - **运行环境**: Termux (Android)
 - **许可证**: MIT
-- **版本**: v2.5
+- **版本**: v3.4
 
-## 🚀 快速安装
+## 📁 文件结构
 
-### 方法一：直接下载
-```bash
-# 下载配置文件
-wget https://raw.githubusercontent.com/110we/Termux-/.bashrc
-
-# 备份原有配置
-cp ~/.bashrc ~/.bashrc.backup
-
-# 应用新配置
-cp .bashrc ~/.bashrc
-source ~/.bashrc
+```
+Termux-
+├── install.sh   # 一键安装器（推荐）
+├── .bashrc      # 纯配置模板（环境/别名/提示符/启动画面）
+├── tool.sh      # 智能工具箱安装脚本（部署到 ~/.termux_tool/tool.sh）
+├── README.md
+└── LICENSE
 ```
 
-### 方法二：使用Git
+## 🚀 安装
+
+### 方法一：一键安装（推荐）
+
 ```bash
-# 克隆项目
+git clone https://github.com/110we/Termux-.git
+cd Termux-
+bash install.sh
+```
+
+自动完成：
+1. 备份原 `~/.bashrc` → `~/.bashrc.backup`（仅首次）
+2. 部署 `.bashrc` 模板（自动处理 Windows CRLF 换行符）
+3. 安装智能工具箱到 `~/.termux_tool/tool.sh`
+4. 幂等追加加载行（重复安装不会重复写入）
+5. 立即生效
+
+### 方法二：手动安装
+
+```bash
 git clone https://github.com/110we/Termux-.git
 cd Termux-
 
-# 备份原有配置
+# 1. 备份原配置
 cp ~/.bashrc ~/.bashrc.backup
 
-# 应用配置
+# 2. 部署 .bashrc 模板
 cp .bashrc ~/.bashrc
+
+# 3. 安装智能工具箱
+bash tool.sh
+
+# 4. 加载配置
 source ~/.bashrc
 ```
 
-### 方法三：手动安装
+### 卸载
+
 ```bash
-# 1. 创建备份
-cp ~/.bashrc ~/.bashrc.backup
-
-# 2. 下载配置
-curl -o ~/.bashrc https://raw.githubusercontent.com/110we/Termux-/.bashrc
-
-# 3. 重新加载配置
-source ~/.bashrc
+# 卸载工具箱（自动清理 .bashrc 中相关加载行）
+uninstall_tool
 ```
 
 ## 📖 功能详解
 
-### 1. 启动界面 (facility_boot)
-每次打开终端时自动显示，包含：
-- ASCII艺术风格的边框
-- 系统初始化进度显示
-- 系统状态信息
-- 多语言欢迎信息
+### 1. 启动画面（facility_boot）
+
+每次打开交互式终端时自动显示（可通过 `toggle_boot` 关闭）：
+
+- ASCII 艺术横幅
+- 真实检测：工具箱是否已安装、指令字典是否完整
+- 回车进入终端
 
 ```bash
-# 功能特点
-- 清屏后显示启动界面
-- 模拟系统初始化过程
-- 显示内存、存储、进程状态
-- 等待用户确认后进入主界面
+toggle_boot    # 开启/关闭启动画面
 ```
 
-### 2. 命令字典 (tc)
-输入 `tc` 查看完整的Termux命令参考：
+### 2. 指令手册（tc）
 
 ```bash
 tc
 ```
 
-**命令分类**：
-- 📁 目录跳转｜基础
-- 📄 文件列表｜基础  
-- 🔧 文件操作｜基础
-- 📝 文本阅读编辑｜基础&进阶
-- 📦 软件包管理｜Termux核心
-- ⚙️ 进程&系统｜进阶
-- 🌐 网络工具｜进阶
-- 🔍 查找过滤｜高阶常用
+按类别列出常用指令：文件操作、文本查看、包管理、系统监控、网络工具、搜索过滤。
 
-### 3. 错误排查 (err)
-输入 `err` 查看常见错误解决方案：
+### 3. 报错手册（err）
 
 ```bash
 err
 ```
 
-**错误类型覆盖**：
-- No such file or directory
-- Permission denied
-- command not found
-- E: Unable to locate package
-- Killed
-- Segmentation fault
-- port is already in use
-- 401 Unauthorized
-- 404 Not Found
-- 502 Bad Gateway
-- 529 Too Many Requests
-- dpkg: error processing archive
-- ModuleNotFoundError
+21 类常见错误的排查方案，覆盖：
+文件/路径、软件包、系统资源、网络/API、编程/脚本。
 
-### 4. 增强执行 (check)
-使用 `check` 命令执行任意命令并自动检测错误：
+### 4. 智能执行与翻译（run）
 
 ```bash
-check ls -la
-check pkg install vim
-check grep "error" log.txt
+run ls /nonexistent    # 实时输出 + 自动翻译错误
+run pkg install vim
 ```
 
-**功能特点**：
-- 自动捕获命令输出
-- 检测常见错误模式
-- 提供针对性的解决方案
-- 彩色错误提示
+特点：
+- 实时输出（管道 + tee，不吞输出）
+- 退出码准确（`PIPESTATUS[0]`）
+- 输出超过 8KB 时自动截取头尾再匹配，避免内存过高
 
-## ⚙️ 配置选项
+### 5. 手动解释错误（explain）
 
-### 环境变量配置
 ```bash
-export LANG=en_US.UTF-8
-export LANGUAGE=en_US.UTF-8
+explain "No such file or directory"
+explain "401 Unauthorized"
 ```
 
-### 命令别名
+### 6. 命令验证（verify / check）
+
 ```bash
-alias ll='ls -lha'      # 详细列表显示
-alias la='ls -A'        # 显示所有文件
-alias cls='clear'       # 清屏
+verify echo hello      # 验证命令存在并直接执行
+check pkg list-installed
 ```
 
-### 提示符样式
-```bash
-PS1="─[管理员]> "
+交互式程序（`vim`、`nano`、`python` 等）直接用 `verify` 即可，不会被吞输出。
+
+### 7. 其他命令
+
+| 命令 | 功能 |
+|---|---|
+| `toggle_err` | 开关 `run` 的自动翻译 |
+| `tool_version` | 显示版本 |
+| `tool_help` | 显示全部命令 |
+| `setup_prompt` | 启用管理员提示符 |
+| `uninstall_tool` | 卸载工具箱 |
+
+## ⚙️ 配置项
+
+配置持久化在 `~/.termux_tool/switch.cfg`：
+
+```ini
+AUTO_ERR_TRANS=true    # run 自动翻译开关
+BOOT_ENABLE=true       # 启动画面开关
 ```
 
 ## 🔧 高级配置
 
-### 自定义启动界面
-可以修改 `facility_boot()` 函数来自定义启动界面：
+### 自定义启动画面
+编辑 `.bashrc` 中的 `facility_boot()` 函数。
 
-```bash
-facility_boot(){
-    # 自定义启动界面代码
-    echo "自定义欢迎信息"
-}
-```
+### 扩展错误词典
+编辑 `~/.termux_tool/tool.sh` 中的 `ERR_GLOBAL` / `WARN_GLOBAL` 关联数组。
 
-### 扩展错误检测
-可以在 `check()` 函数中添加更多的错误检测模式：
-
-```bash
-check(){
-    # 添加自定义错误检测
-    if echo "$out" | grep -q "自定义错误"; then
-        echo "自定义错误处理"
-    fi
-}
-```
-
-### 添加新命令
-可以添加新的命令别名和函数：
-
-```bash
-# 添加新的命令别名
-alias mycmd='echo "Hello World"'
-
-# 添加新的函数
-function myfunc(){
-    echo "自定义函数"
-}
-```
+### 添加命令别名
+在 `.bashrc` 的 `# ---------- 命令别名 ----------` 区域追加 `alias` 即可。
 
 ## 📋 系统要求
 
 - **操作系统**: Android 5.0+
 - **终端应用**: Termux
 - **Shell**: Bash
-- **权限**: Termux基本权限（无需root）
-- **存储**: 至少1MB可用空间
-
-## ⚠️ 安全注意事项
-
-### 🔒 安全提醒
-1. **check函数限制**: 当前版本会执行任意命令，请谨慎使用
-2. **文件权限**: 确保对家目录有完整访问权限
-3. **备份配置**: 首次使用前请备份原有配置
-4. **来源验证**: 确保从官方渠道下载配置文件
-
-### 🛡️ 建议的安全措施
-```bash
-# 1. 验证文件完整性
-sha256sum .bashrc
-
-# 2. 检查文件内容
-cat .bashrc | head -20
-
-# 3. 测试运行环境
-bash -n .bashrc
-
-# 4. 逐步应用配置
-source .bashrc
-```
+- **权限**: Termux 基本权限（无需 root）
+- **存储**: 至少 1MB 可用空间
 
 ## 🐛 故障排除
 
-### 常见问题
-
-#### 1. 配置文件不生效
+### 配置文件不生效
 ```bash
-# 检查文件权限
 ls -la ~/.bashrc
-
-# 重新加载配置
 source ~/.bashrc
-
-# 检查Shell类型
 echo $SHELL
 ```
 
-#### 2. 颜色显示异常
+### 颜色显示异常
 ```bash
-# 检查终端支持
 echo -e "\033[31m红色\033[0m"
-
-# 尝试不同的终端应用
-# Termux:Termux
-# 其他: Hacker's Keyboard
 ```
 
-#### 3. 命令字典不显示
+### 启动画面不显示
 ```bash
-# 检查函数定义
-declare -f tc
-
-# 重新加载配置
-source ~/.bashrc
+toggle_boot          # 确认开关
+cat ~/.termux_tool/switch.cfg
 ```
 
-#### 4. 错误检测不工作
+### 安装后无 tc/err/run 命令
 ```bash
-# 测试check函数
-check echo "test"
-
-# 检查函数定义
-declare -f check
+ls -la ~/.termux_tool/tool.sh
+# 重建工具箱：
+bash tool.sh
 ```
 
-### 重置配置
-如果遇到问题，可以重置配置：
-
+### 恢复原配置
 ```bash
-# 恢复备份
-cp ~/.bashrc.backup ~/.bashrc
-source ~/.bashrc
-
-# 或者恢复默认配置
-rm ~/.bashrc
-# 重新下载官方配置
-```
-
-## 📊 性能优化
-
-### 内存优化
-```bash
-# 减少不必要的函数调用
-# 只在交互式Shell中加载
-if [[ $- == *i* ]];then
-    facility_boot
-fi
-```
-
-### 启动速度优化
-```bash
-# 减少启动时的计算
-# 使用缓存机制
-local cached_status
-if [[ -f ~/.termux_status ]]; then
-    cached_status=$(cat ~/.termux_status)
-else
-    cached_status="获取状态中..."
-    echo "$cached_status" > ~/.termux_status
-fi
+cp ~/.bashrc.backup ~/.bashrc && source ~/.bashrc
 ```
 
 ## 🤝 贡献指南
 
-### 如何贡献
-1. **Fork 项目**
-2. **创建功能分支**
-3. **提交更改**
-4. **创建Pull Request**
-
-### 开发规范
-- 遵循现有代码风格
-- 添加适当的注释
-- 测试功能完整性
-- 更新相关文档
-
-### 提交格式
-```bash
-git commit -m "feat: 添加新功能"
-git commit -m "fix: 修复错误"
-git commit -m "docs: 更新文档"
-```
+1. Fork 项目
+2. 创建功能分支
+3. 提交更改（遵循 `feat:` / `fix:` / `docs:` 格式）
+4. 创建 Pull Request
 
 ## 📞 联系方式
 
 - **GitHub**: [https://github.com/110we/Termux-](https://github.com/110we/Termux-)
 - **Issues**: [提交问题](https://github.com/110we/Termux-/issues)
-- **讨论区**: [GitHub Discussions](https://github.com/110we/Termux-/discussions)
 
 ## 📄 许可证
 
-本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+本项目采用 MIT 许可证 — 查看 [LICENSE](LICENSE) 文件了解详情。
 
 ---
 
-**⭐ 如果这个项目对您有帮助，请考虑给我们一个Star！**
+**⭐ 如果这个项目对您有帮助，请给一个 Star！**
 
-> **最后更新**: 2024年
-> **版本**: v2.5
-> **维护者**: 110we
+> **版本**: v3.4
+> **维护者**: 110we、皓月千里

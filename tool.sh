@@ -1,20 +1,36 @@
-D7
 #!/bin/bash
-# ===== 第一部分：基础配置、错误字典、版本号、帮助、配置读写 =====
-mkdir -p ~/.termux_tool
-cat > ~/.termux_tool/tool.sh <<'EOF'
-#!/bin/bash
-# ======================================
-# Termux 智能工具箱 v3.4 (D6 全面修复)
-# 修复 8 项问题，稳定可靠
-# ======================================
+# ==============================================
+# Termux 智能工具箱 v3.4 安装脚本
+# 功能：一键部署到 ~/.termux_tool/tool.sh，
+#       并在 ~/.bashrc 末尾追加加载行（幂等，首次追加前自动备份）
+# ==============================================
+
+set -euo pipefail
+
 TOOL_VERSION="3.4"
 SELF_DIR="$HOME/.termux_tool"
 SWITCH_CONF="$SELF_DIR/switch.cfg"
-OPEN_SOURCE_URL="https://github.com/xxx/termux-tool"
+OPEN_SOURCE_URL="https://github.com/110we/Termux-"
+FEEDBACK_EMAIL="3925692002@qq.com"
+
+# ---------- 部署目录 ----------
+mkdir -p "$SELF_DIR"
+
+# ---------- 写入工具箱本体 ----------
+cat > "$SELF_DIR/tool.sh" <<'EOF'
+#!/bin/bash
+# ==============================================
+# Termux 智能工具箱 v3.4
+# 由仓库 tool.sh 安装脚本生成，请勿直接编辑
+# ==============================================
+TOOL_VERSION="3.4"
+SELF_DIR="$HOME/.termux_tool"
+SWITCH_CONF="$SELF_DIR/switch.cfg"
+OPEN_SOURCE_URL="https://github.com/110we/Termux-"
 FEEDBACK_EMAIL="3925692002@qq.com"
 RED="\033[31m"; GREEN="\033[32m"; CYAN="\033[36m"; BLUE="\033[34m"
 PURPLE="\033[35m"; YELLOW="\033[33m"; GRAY="\033[90m"; RESET="\033[0m"
+
 # ---------- 错误字典 ----------
 declare -gA ERR_GLOBAL=(
     ["no such file or directory"]="文件或目录不存在，检查路径"
@@ -43,20 +59,22 @@ declare -gA WARN_GLOBAL=(
     ["warning"]="程序运行警告"
     ["deprecated"]="此功能已废弃，请更新"
 )
+
 # ---------- 版本号 ----------
 tool_version() {
     echo -e "${GREEN}Termux 智能工具箱 v${TOOL_VERSION}${RESET}"
 }
+
 # ---------- 总览帮助 ----------
 tool_help() {
     cat <<'EOF'
 ==================== 工具箱命令速查 =================
-run 命令        → 执行命令并智能翻译（实时输出）
+run 命令        → 执行命令并智能翻译（实时输出，退出码准确）
 explain "错误"  → 手动解释错误信息
 err             → 查看完整报错手册
 tc              → 查看指令手册
 toggle_err      → 开关自动翻译
-verify 命令     → 验证命令是否存在并测试执行
+verify 命令     → 验证命令是否存在并直接执行（支持交互程序）
 check 命令      → verify 的别名
 setup_prompt    → 启用/关闭管理员提示符
 tool_version    → 显示当前工具箱版本
@@ -65,7 +83,8 @@ uninstall_tool  → 完全卸载工具箱
 ========================================================
 EOF
 }
-# ---------- 配置读写（修复5：异常时返回错误，不覆盖） ----------
+
+# ---------- 配置读写（异常时返回错误，不覆盖） ----------
 get_config_value() {
     local key="$1"; local default="$2"; local value="$default"
     if [[ -f "$SWITCH_CONF" && -r "$SWITCH_CONF" ]]; then
@@ -80,12 +99,9 @@ get_config_value() {
 set_config_value() {
     local key="$1"; local value="$2"
     local temp=$(mktemp)
-    # 如果原配置文件存在且可读，则复制现有配置（排除要修改的键）
     if [[ -f "$SWITCH_CONF" && -r "$SWITCH_CONF" ]]; then
         grep -v "^[[:space:]]*${key}[[:space:]]*=" "$SWITCH_CONF" > "$temp" 2>/dev/null || {
-            # grep 失败时（如无权限），直接复制原文件
             cat "$SWITCH_CONF" > "$temp" 2>/dev/null || {
-                # 完全不可读，放弃写入，避免清空配置
                 rm -f "$temp"
                 echo -e "${RED}错误：无法读取配置文件，操作中止${RESET}" >&2
                 return 1
@@ -97,14 +113,11 @@ set_config_value() {
     chmod 600 "$SWITCH_CONF"
     return 0
 }
-EOF
-echo -e "\033[32m✅ 第一部分完成（基础、字典、版本号、帮助、配置读写修复）\033[0m"
-#!/bin/bash
-# ===== 第二部分：核心功能函数（修复全部8项） =====
-cat >> ~/.termux_tool/tool.sh <<'EOF'
+
 # ---------- 辅助 ----------
 to_lower() { echo "$1" | tr '[:upper:]' '[:lower:]'; }
-# ---------- 修复6：警告字典按长度排序 ----------
+
+# ---------- 字典 key 按长度降序排序（避免短词抢先匹配） ----------
 sort_keys_by_length() {
     local keys=("$@")
     local i j tmp
@@ -117,7 +130,8 @@ sort_keys_by_length() {
     done
     echo "${keys[@]}"
 }
-# ---------- 翻译核心（错误和警告均按长度排序） ----------
+
+# ---------- 翻译核心 ----------
 translate_error() {
     local msg="$1"; local code="$2"
     local lower_msg=$(to_lower "$msg")
@@ -146,43 +160,64 @@ translate_error() {
         echo -e "${GRAY}${msg:0:200}${RESET}"
     fi
 }
-# ---------- 修复1&3：run() 回归管道，保证退出码和实时输出，放弃颜色保留（可强制颜色） ----------
-# 若要保留颜色，可设置环境变量 FORCE_COLOR=1 或 CLICOLOR_FORCE=1
+
+# ---------- run：实时输出 + 准确退出码 + 智能翻译 ----------
 run() {
-    [[ $AUTO_ERR_TRANS != "true" ]] && { "$@"; return $?; }
+    if [[ ${AUTO_ERR_TRANS:-true} != "true" ]]; then
+        "$@"
+        return $?
+    fi
     local tmp_out=$(mktemp)
-    local old_trap=$(trap -p EXIT)   # 保存原有 EXIT trap
-    # 设置新的 trap：清理临时文件，并恢复旧 trap
+    local old_trap=$(trap -p EXIT)
     trap 'rm -f "$tmp_out"; if [ -n "$old_trap" ]; then eval "$old_trap"; fi' EXIT
-    # 管道方式：标准错误合并到标准输出，tee 写入文件，同时显示在终端
+    # 管道方式：标准错误合并到标准输出，tee 写入文件，同时实时显示在终端
     "$@" 2>&1 | tee "$tmp_out"
     local code=${PIPESTATUS[0]}
+    # 读取临时文件必须在删除之前进行（修复原版"先删后读"导致翻译失效的 bug）
+    local out=""
+    if [[ -s "$tmp_out" ]]; then
+        local size
+        size=$(wc -c < "$tmp_out" 2>/dev/null || echo 0)
+        if [[ "$size" -gt 8192 ]]; then
+            # 输出过大：只保留头尾各一部分用于匹配，避免内存占用过高
+            out="$(head -c 2048 "$tmp_out" 2>/dev/null || true)
+$(tail -c 6144 "$tmp_out" 2>/dev/null || true)"
+        else
+            out="$(cat "$tmp_out" 2>/dev/null || true)"
+        fi
+    fi
     # 手动清理并恢复原 trap
     trap - EXIT
     rm -f "$tmp_out"
     if [ -n "$old_trap" ]; then
         eval "$old_trap"
     fi
-    local out=$(cat "$tmp_out" 2>/dev/null)
-    rm -f "$tmp_out" 2>/dev/null
     translate_error "$out" "$code"
     return $code
 }
+
 # ---------- explain（多参数） ----------
 explain() {
     [[ $# -eq 0 ]] && echo -e "${YELLOW}用法：explain \"错误信息\"${RESET}" && return 1
     translate_error "$*" 1
 }
-# ---------- verify/check ----------
+
+# ---------- verify/check：直接执行（支持交互程序），失败时提示使用 run ----------
 verify() {
     echo -e "${GREEN}====== 验证并执行：$* ======${RESET}"
-    command -v "$1" &>/dev/null || { echo -e "${RED}命令不存在${RESET}"; return 1; }
+    command -v "$1" &>/dev/null || { echo -e "${RED}命令不存在：$1${RESET}"; return 1; }
     "$@"
     local r=$?
-    [[ $r -eq 0 ]] && echo -e "${GREEN}执行成功${RESET}" || echo -e "${RED}失败，返回码：$r${RESET}"
+    if [[ $r -eq 0 ]]; then
+        echo -e "${GREEN}执行成功${RESET}"
+    else
+        echo -e "${RED}失败，返回码：$r${RESET}"
+        echo -e "${CYAN}提示：使用 run $* 可获得错误自动翻译${RESET}"
+    fi
     return $r
 }
 check() { verify "$@"; }
+
 # ---------- 智能分页 ----------
 smart_pager() {
     if command -v less &>/dev/null; then
@@ -191,6 +226,7 @@ smart_pager() {
         cat
     fi
 }
+
 # ---------- 手册 ----------
 err() {
     cat <<'EOF' | smart_pager
@@ -223,6 +259,7 @@ Port is already in use       → 端口被占用，kill进程
 ========================================================
 EOF
 }
+
 tc() {
     cat <<'EOF' | smart_pager
 ==================== 常用指令大全 =================
@@ -236,6 +273,7 @@ tc() {
 ========================================================
 EOF
 }
+
 # ---------- 开关 ----------
 toggle_err() {
     local current=$(get_config_value "AUTO_ERR_TRANS" "true")
@@ -249,24 +287,30 @@ toggle_err() {
     set_config_value "AUTO_ERR_TRANS" "$current"
     AUTO_ERR_TRANS="$current"
 }
-# ---------- 修复2：卸载函数使用双引号展开 $HOME，分别匹配 ~ 和 $HOME ----------
+
+# ---------- 卸载（覆盖 ~ 与 $HOME、带/不带引号、历史多行与当前单行模板写法） ----------
 uninstall_tool() {
-    read -p "${YELLOW}确认删除？(y/N)${RESET}" ans
+    read -p "${YELLOW}确认删除工具箱？(y/N)${RESET}" ans
     [[ "$ans" =~ ^[Yy]$ ]] || { echo -e "${CYAN}取消${RESET}"; return; }
     rm -rf "$SELF_DIR"
-    # 精确匹配带注释标记的行，并分别匹配 ~ 和 $HOME 两种写法
+    # 1) 带标记的注释行
     sed -i.bak '/^[[:space:]]*#.*Termux 工具箱/d' ~/.bashrc
+    # 2) 传统 source 写法（~ 与 $HOME）
     sed -i.bak '/^[[:space:]]*source[[:space:]]*~\/\.termux_tool\/tool\.sh/d' ~/.bashrc
     sed -i.bak "/^[[:space:]]*source[[:space:]]*${HOME//\//\\/}\/\.termux_tool\/tool\.sh/d" ~/.bashrc
+    # 3) 当前 .bashrc 模板的单行条件加载写法
+    sed -i.bak '/^[[:space:]]*\[\[[[:space:]]*-f[[:space:]]*"\$HOME\/\.termux_tool\/tool\.sh"[[:space:]]*\]\].*source/d' ~/.bashrc
     rm -f ~/.bashrc.bak
     echo -e "${GREEN}已卸载${RESET}"
 }
+
 # ---------- 可选提示符 ----------
 setup_prompt() {
     read -p "${YELLOW}启用管理员提示符？(y/N)${RESET}" ans
     [[ "$ans" =~ ^[Yy]$ ]] && export PS1="${RED}─[管理员]${RESET}> " && echo -e "${GREEN}已启用${RESET}"
 }
-# ---------- 修复6：_TOOL_INIT_DONE 不用 export ----------
+
+# ---------- 加载入口 ----------
 init_tool() {
     AUTO_ERR_TRANS=$(get_config_value "AUTO_ERR_TRANS" "true")
     if [[ -z "$_TOOL_INIT_DONE" ]]; then
@@ -275,39 +319,41 @@ init_tool() {
         _TOOL_INIT_DONE=1
     fi
 }
+
 # ---------- 交互式终端自动加载 ----------
 if [[ $- == *i* ]]; then
     init_tool
 fi
 EOF
-echo -e "\033[32m✅ 第二部分完成（全部8项修复，核心功能稳定）\033[0m"
-#!/bin/bash
-# ===== 第三部分：权限配置、.bashrc 自动加载、立即生效 =====
-# 只在此处 touch ~/.bashrc（不重复）
-touch ~/.bashrc
-chmod 700 ~/.termux_tool/tool.sh
-# 初始化配置文件
-if [[ ! -f ~/.termux_tool/switch.cfg ]]; then
-    echo "AUTO_ERR_TRANS=true" > ~/.termux_tool/switch.cfg
-    chmod 600 ~/.termux_tool/switch.cfg
+
+chmod 700 "$SELF_DIR/tool.sh"
+
+# ---------- 初始化开关配置（不覆盖已有配置） ----------
+if [[ ! -f "$SWITCH_CONF" ]]; then
+    echo "AUTO_ERR_TRANS=true" > "$SWITCH_CONF"
+    echo "BOOT_ENABLE=true" >> "$SWITCH_CONF"
+    chmod 600 "$SWITCH_CONF"
 fi
-# 添加加载行（带标记）
-if ! grep -q '# Termux 工具箱' ~/.bashrc; then
+
+# ---------- 将加载行追加到 .bashrc（幂等，首次追加前自动备份） ----------
+if ! grep -q '# Termux 工具箱' ~/.bashrc 2>/dev/null; then
+    cp ~/.bashrc ~/.bashrc.backup 2>/dev/null || true
     echo -e "\n# Termux 工具箱" >> ~/.bashrc
     echo 'source ~/.termux_tool/tool.sh' >> ~/.bashrc
-    echo -e "\033[32m已添加到 .bashrc\033[0m"
+    echo -e "\033[32m已添加到 .bashrc（原文件已备份为 ~/.bashrc.backup）\033[0m"
 fi
-# 立即加载到当前会话（不 export 标记，避免污染子进程）
-_TOOL_INIT_DONE=1
-source ~/.termux_tool/tool.sh
-# 部署完成提示
+
+# ---------- 立即加载到当前会话 ----------
+source "$SELF_DIR/tool.sh"
+
+# ---------- 部署完成提示 ----------
 echo -e "\033[32m============================================\033[0m"
-echo -e "\033[32m✅ D6 版本全部安装完成！8 项 Bug 已全部修复。\033[0m"
+echo -e "\033[32m✅ Termux 智能工具箱 v${TOOL_VERSION} 安装完成\033[0m"
 echo -e "\033[36m快速开始：\033[0m"
 echo "  tool_help    - 查看所有命令"
-echo "  run ls /tmp  - 测试翻译功能（使用管道，退出码准确）"
+echo "  run ls /tmp  - 测试翻译功能（实时输出，退出码准确）"
 echo "  toggle_err   - 开关自动翻译"
+echo "  err / tc     - 报错手册 / 指令手册"
 echo ""
-echo -e "\033[33m版本：v${TOOL_VERSION}\033[0m"
+echo -e "\033[33m源代码：${OPEN_SOURCE_URL}\033[0m"
 echo -e "\033[32m============================================\033[0m"
-

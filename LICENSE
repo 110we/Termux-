@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2024 Termux Admin Shell Configuration
+Copyright (c) 2024-2026 Termux Admin Shell Configuration
 Copyright (c) 110we (https://github.com/110we)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -42,19 +42,19 @@ SOFTWARE.
 - **不承担责任**: 对于因软件或软件的使用或其他交易而产生的任何索赔、损害或其他责任，作者概不负责
 
 ### 📝 适用范围
-- 本许可适用于项目中的所有文件，包括但不限于：
-  - `.bashrc` 配置文件
-  - `install.sh` 安装脚本
-  - `README.md` 文档
-  - `CONTRIBUTING.md` 贡献指南
-  - 其他相关文件
+本项目 MIT 许可证适用于项目中的所有文件，包括但不限于：
+- `.bashrc` — 终端配置模板
+- `install.sh` — 一键安装器
+- `tool.sh` — 智能工具箱安装脚本
+- `README.md` — 项目文档
+- 其他相关文件
 
 ### 🤝 贡献
-- 贡献代码即表示您同意按照MIT许可证授权您的贡献
+- 贡献代码即表示您同意按照 MIT 许可证授权您的贡献
 - 您保留您贡献部分的版权
 
 ### 📞 联系方式
-- 项目地址: https://github.com/110we/Termux
+- 项目地址: https://github.com/110we/Termux-
 - 作者: 110we (https://github.com/110we)
 
 ---
