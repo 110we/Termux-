@@ -11,7 +11,7 @@ cat > ~/.termux_tool/tool.sh <<'EOF'
 TOOL_VERSION="3.4"
 SELF_DIR="$HOME/.termux_tool"
 SWITCH_CONF="$SELF_DIR/switch.cfg"
-OPEN_SOURCE_URL="https://github.com/xxx/termux-tool"
+OPEN_SOURCE_URL="https://github.com/110we/Termux-"
 FEEDBACK_EMAIL="3925692002@qq.com"
 RED="\033[31m"; GREEN="\033[32m"; CYAN="\033[36m"; BLUE="\033[34m"
 PURPLE="\033[35m"; YELLOW="\033[33m"; GRAY="\033[90m"; RESET="\033[0m"
