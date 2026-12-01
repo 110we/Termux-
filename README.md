@@ -35,7 +35,7 @@
 ### 方法一：直接下载
 ```bash
 # 下载配置文件
-wget https://raw.githubusercontent.com/110we/Termux-/.bashrc
+wget https://raw.githubusercontent.com/110we/Termux-/main/.bashrc
 
 # 备份原有配置
 cp ~/.bashrc ~/.bashrc.backup
@@ -65,7 +65,7 @@ source ~/.bashrc
 cp ~/.bashrc ~/.bashrc.backup
 
 # 2. 下载配置
-curl -o ~/.bashrc https://raw.githubusercontent.com/110we/Termux-/.bashrc
+curl -o ~/.bashrc https://raw.githubusercontent.com/110we/Termux-/main/.bashrc
 
 # 3. 重新加载配置
 source ~/.bashrc
