@@ -173,13 +173,17 @@ echo -e "\033[36m遇到新报错，把报错文字发给我，我帮你加到这
 echo -e "\033[34m===========================================================\033[0m"
 }
 PART1
-第二段
+# 第二段
 cat >> ~/.bashrc <<'PART2'
 check(){
-  local out
+  local out code
   echo -e "\033[32m====== 执行命令：$* ======\033[0m"
   out=$("$@" 2>&1)
+  code=$?
   echo "$out"
+  if [[ $code -eq 0 ]]; then
+    return 0
+  fi
   local hit=0
   if echo "$out" | grep -q "No such file or directory"; then
     hit=1
@@ -234,6 +238,7 @@ check(){
   if [[ $hit -eq 0 ]];then
     echo -e "\033[33m\n⚠自动检测未匹配到已知报错，如有异常复制完整输出给我扩充库\033[0m"
   fi
+  return "$code"
 }
 export LANG=en_US.UTF-8
 export LANGUAGE=en_US.UTF-8
@@ -245,6 +250,6 @@ if [[ $- == *i* ]];then
     facility_boot
 fi
 PART2
-生效代码
+# 生效代码
 source ~/.bashrc
 
