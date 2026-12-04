@@ -349,3 +349,17 @@ git commit -m "docs: 更新文档"
 > **最后更新**: 2024年
 > **版本**: v2.5
 > **维护者**: 110we
+
+## 使用方法
+
+### 使用方法（tool.sh 智能工具箱）
+.bashrc 提供启动界面、命令字典与报错翻译；tool.sh 是配套工具箱，会安装到 ~/.termux_tool/ 并自动写入 .bashrc。
+```bash
+bash tool.sh
+```
+安装完成后可直接用：
+```bash
+tool_help      # 查看所有命令
+run ls /tmp    # 测试报错翻译
+toggle_err     # 开关自动翻译
+```
