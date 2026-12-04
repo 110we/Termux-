@@ -24,7 +24,7 @@
 
 ## 📦 项目信息
 
-- **项目地址**: [https://github.com/110we/Termux-](https://github.com/110we/Termux-)
+- **项目地址**: [https://github.com/110we/Termux-Commandline-Config](https://github.com/110we/Termux-Commandline-Config)
 - **开发语言**：Bash
 - **运行环境**: Termux (Android)
 - **许可证**: MIT
@@ -35,7 +35,7 @@
 ### 方法一：直接下载
 ```bash
 # 下载配置文件
-wget https://raw.githubusercontent.com/110we/Termux-/.bashrc
+wget https://raw.githubusercontent.com/110we/Termux-Commandline-Config/main/.bashrc
 
 # 备份原有配置
 cp ~/.bashrc ~/.bashrc.backup
@@ -48,8 +48,8 @@ source ~/.bashrc
 ### 方法二：使用Git
 ```bash
 # 克隆项目
-git clone https://github.com/110we/Termux-.git
-cd Termux-
+git clone https://github.com/110we/Termux-Commandline-Config.git
+cd Termux-Commandline-Config
 
 # 备份原有配置
 cp ~/.bashrc ~/.bashrc.backup
@@ -65,7 +65,7 @@ source ~/.bashrc
 cp ~/.bashrc ~/.bashrc.backup
 
 # 2. 下载配置
-curl -o ~/.bashrc https://raw.githubusercontent.com/110we/Termux-/.bashrc
+curl -o ~/.bashrc https://raw.githubusercontent.com/110we/Termux-Commandline-Config/main/.bashrc
 
 # 3. 重新加载配置
 source ~/.bashrc
@@ -334,9 +334,9 @@ git commit -m "docs: 更新文档"
 
 ## 📞 联系方式
 
-- **GitHub**: [https://github.com/110we/Termux-](https://github.com/110we/Termux-)
-- **Issues**: [提交问题](https://github.com/110we/Termux-/issues)
-- **讨论区**: [GitHub Discussions](https://github.com/110we/Termux-/discussions)
+- **GitHub**: [https://github.com/110we/Termux-Commandline-Config](https://github.com/110we/Termux-Commandline-Config)
+- **Issues**: [提交问题](https://github.com/110we/Termux-Commandline-Config/issues)
+- **讨论区**: [GitHub Discussions](https://github.com/110we/Termux-Commandline-Config/discussions)
 
 ## 📄 许可证
 
